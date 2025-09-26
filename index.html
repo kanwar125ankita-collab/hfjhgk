@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical Pearls</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Light gray background */
+            color: #334155; /* Dark text */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .phone-container {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            height: 90vh;
+            background-color: #e2e8f0; /* Slightly darker gray */
+            border-radius: 2.5rem; /* More rounded corners for the phone body */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), inset 0 0 10px rgba(255, 255, 255, 0.5);
+            overflow-y: scroll;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE and Edge */
+            scroll-snap-type: y mandatory;
+            border: 10px solid #2d3748; /* Phone bezel */
+        }
+        .phone-container::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+        .phone-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 20px;
+            background-color: #2d3748;
+            border-bottom-left-radius: 10px;
+            border-bottom-right-radius: 10px;
+            z-index: 10;
+        }
+        .phone-container::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 5px;
+            background-color: #4a5568;
+            border-radius: 5px;
+            z-index: 10;
+        }
+        .reel-card {
+            min-height: calc(90vh - 20px); /* Adjust for phone border */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+            padding: 1.5rem;
+            scroll-snap-align: start;
+            position: relative;
+        }
+        .reel-card.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .content-box {
+            background-color: #ffffff; /* White content box */
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            text-align: center;
+        }
+        .answer-box {
+            display: none;
+            margin-top: 1rem;
+            background-color: #f8fafc; /* Lighter background for answer */
+            padding: 1rem;
+            border-radius: 0.75rem;
+            text-align: left;
+            border: 1px solid #94a3b8;
+        }
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(59, 130, 246, 0.95);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            z-index: 20;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container space-y-4">
+        <!-- Reel cards will be dynamically added here by JavaScript -->
+    </div>
+
+    <div id="toast-message" class="toast">Pearl added to your library!</div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const reelsData = [
+                {
+                    type: 'pearl',
+                    content: 'A positive straight leg raise test on the symptomatic side strongly suggests sciatica due to lumbar disc herniation.',
+                    image: 'https://placehold.co/800x600/1e2a3b/c9d1d9?text=Straight+Leg+Raise+Test',
+                    caption: 'Lasegue\'s sign for sciatica.'
+                },
+                {
+                    type: 'question',
+                    content: 'A 55-year-old male presents with a sudden onset of "thunderclap" headache. What is the most likely diagnosis?',
+                    options: ['Tension Headache', 'Migraine with Aura', 'Subarachnoid Hemorrhage', 'Cluster Headache'],
+                    answer: 'Subarachnoid Hemorrhage',
+                    explanation: 'A "thunderclap" headache is a severe, sudden-onset headache that peaks within a minute. This is a classic presentation of a Subarachnoid Hemorrhage and requires immediate investigation to rule out a ruptured aneurysm.'
+                },
+                {
+                    type: 'image',
+                    image: 'https://placehold.co/800x600/1e2a3b/c9d1d9?text=CT+Scan+of+Brain',
+                    caption: 'CT Scan showing a large, crescent-shaped collection in the brain, indicative of a subdural hematoma.'
+                },
+                {
+                    type: 'pearl',
+                    content: 'The CURB-65 score is used to assess the severity of community-acquired pneumonia. C: Confusion, U: Urea >7mmol/L, R: Respiratory rate >30/min, B: BP <90/60 mmHg, 65: Age >65 years.',
+                    image: null,
+                    caption: null
+                },
+                {
+                    type: 'question',
+                    content: 'Which of the following ECG findings is most specific for atrial fibrillation?',
+                    options: ['Sawtooth P waves', 'Irregularly irregular rhythm', 'Prolonged PR interval', 'Tall T waves'],
+                    answer: 'Irregularly irregular rhythm',
+                    explanation: 'Atrial fibrillation is characterized by disorganized atrial electrical activity, leading to a loss of P waves and an irregularly irregular ventricular response, which is the most specific ECG finding.'
+                },
+                {
+                    type: 'image',
+                    image: 'https://placehold.co/800x600/1e2a3b/c9d1d9?text=ECG+Strip',
+                    caption: 'An ECG strip showing an irregularly irregular rhythm with no distinct P waves, confirming atrial fibrillation.'
+                },
+                {
+                    type: 'question',
+                    content: 'A patient with a classic "boot-shaped" heart on chest X-ray likely has which congenital heart condition?',
+                    options: ['Atrial Septal Defect', 'Patent Ductus Arteriosus', 'Tetralogy of Fallot', 'Transposition of the Great Arteries'],
+                    answer: 'Tetralogy of Fallot',
+                    explanation: 'The boot-shaped heart (coeur en sabot) on chest X-ray is a classic radiographic sign of Tetralogy of Fallot, caused by right ventricular hypertrophy.'
+                },
+                {
+                    type: 'image',
+                    image: 'https://placehold.co/800x600/1e2a3b/c9d1d9?text=Butterfly+Rash',
+                    caption: 'A classic malar "butterfly" rash on the face.'
+                },
+                {
+                    type: 'pearl',
+                    content: 'The classic triad of Meniere\'s disease consists of episodic vertigo, tinnitus, and sensorineural hearing loss.',
+                    image: null,
+                    caption: null
+                },
+                {
+                    type: 'celebration',
+                    content: 'You\'ve learned 10 pearls today!',
+                }
+            ];
+
+            const phoneContainer = document.querySelector('.phone-container');
+            const toastMessage = document.getElementById('toast-message');
+
+            reelsData.forEach((data, index) => {
+                const reelCard = document.createElement('div');
+                reelCard.className = 'reel-card flex flex-col justify-center items-center';
+                reelCard.dataset.index = index;
+                reelCard.dataset.type = data.type;
+                
+                let contentHTML = '';
+
+                if (data.type === 'pearl') {
+                    contentHTML = `
+                        <div class="content-box">
+                            <h2 class="text-3xl font-bold mb-4 text-blue-500">Clinical Pearl</h2>
+                            <p class="text-lg text-slate-700">${data.content}</p>
+                            ${data.image ? `<img src="${data.image}" alt="${data.caption}" class="w-full h-auto rounded-lg my-4 shadow-md">` : ''}
+                            ${data.caption ? `<p class="text-sm text-slate-500 mt-2 italic">${data.caption}</p>` : ''}
+                             <div class="mt-4 flex justify-center">
+                                <button class="add-to-library-btn text-slate-500 hover:text-blue-500 transition-colors">
+                                    <svg class="bookmark-icon w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/>
+                                    </svg>
+                                </button>
+                             </div>
+                        </div>
+                    `;
+                } else if (data.type === 'image') {
+                    contentHTML = `
+                        <div class="content-box">
+                            <img src="${data.image}" alt="${data.caption}" class="w-full h-auto rounded-lg mb-4 shadow-md">
+                            <h2 class="text-3xl font-bold mb-2 text-blue-500">Image Case</h2>
+                            <p class="text-lg text-slate-700">${data.caption}</p>
+                            <div class="mt-4 flex justify-center">
+                                <button class="add-to-library-btn text-slate-500 hover:text-blue-500 transition-colors">
+                                    <svg class="bookmark-icon w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else if (data.type === 'question') {
+                    contentHTML = `
+                        <div class="content-box text-left">
+                            <h2 class="text-3xl font-bold mb-4 text-blue-500">Question</h2>
+                            <p class="text-xl font-medium mb-4 text-slate-700">${data.content}</p>
+                            <div class="options-container space-y-2">
+                                ${data.options.map(option => `<div class="bg-gray-200 hover:bg-gray-300 text-slate-800 p-3 rounded-lg transition-colors cursor-pointer" data-option="${option}">${option}</div>`).join('')}
+                            </div>
+                            <div class="answer-box">
+                                <p class="text-lg font-bold text-green-500 mb-2">Answer: ${data.answer}</p>
+                                <p class="text-sm text-slate-600">Explanation: ${data.explanation}</p>
+                            </div>
+                            <div class="mt-4 flex justify-center">
+                                <button class="add-to-library-btn text-slate-500 hover:text-blue-500 transition-colors">
+                                    <svg class="bookmark-icon w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else if (data.type === 'celebration') {
+                     contentHTML = `
+                        <div class="content-box text-center">
+                            <h2 class="text-3xl font-bold mb-4 text-blue-500">Congratulations!</h2>
+                            <p class="text-2xl font-semibold text-slate-700 mb-4">${data.content}</p>
+                            <p class="text-4xl font-extrabold text-green-500">Keep going, champ!</p>
+                        </div>
+                    `;
+                }
+
+                reelCard.innerHTML = contentHTML;
+                phoneContainer.appendChild(reelCard);
+
+                // Add event listener for question cards
+                if (data.type === 'question') {
+                    const optionsContainer = reelCard.querySelector('.options-container');
+                    const answerBox = reelCard.querySelector('.answer-box');
+
+                    optionsContainer.addEventListener('click', (e) => {
+                        const selectedOption = e.target;
+                        const selectedText = selectedOption.dataset.option;
+                        const isCorrect = selectedText === data.answer;
+
+                        // Disable further clicks on all options
+                        Array.from(optionsContainer.children).forEach(child => {
+                            child.style.pointerEvents = 'none';
+                            child.classList.remove('hover:bg-gray-300');
+                        });
+
+                        // Highlight the selected answer
+                        if (isCorrect) {
+                            selectedOption.classList.remove('bg-gray-200');
+                            selectedOption.classList.add('bg-green-500', 'text-white');
+                        } else {
+                            selectedOption.classList.remove('bg-gray-200');
+                            selectedOption.classList.add('bg-red-500', 'text-white');
+                            
+                            // Find and highlight the correct answer
+                            const correctOption = optionsContainer.querySelector(`[data-option="${data.answer}"]`);
+                            if (correctOption) {
+                                correctOption.classList.remove('bg-gray-200');
+                                correctOption.classList.add('bg-green-500', 'text-white');
+                            }
+                        }
+
+                        // Show the explanation
+                        answerBox.style.display = 'block';
+                    });
+                }
+
+                // Add event listener for bookmark buttons
+                const bookmarkBtn = reelCard.querySelector('.add-to-library-btn');
+                if (bookmarkBtn) {
+                    bookmarkBtn.addEventListener('click', () => {
+                        const icon = bookmarkBtn.querySelector('.bookmark-icon');
+                        icon.classList.toggle('text-yellow-500');
+
+                        // Show toast message
+                        toastMessage.classList.add('show');
+                        setTimeout(() => {
+                            toastMessage.classList.remove('show');
+                        }, 2000); // Hide after 2 seconds
+                    });
+                }
+            });
+
+            // Intersection Observer for the "reel" scroll effect and confetti
+            const observerOptions = {
+                root: phoneContainer,
+                rootMargin: '0px',
+                threshold: 0.5,
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        if (entry.target.dataset.type === 'celebration') {
+                            confetti({
+                                particleCount: 100,
+                                spread: 70,
+                                origin: { y: 0.6 }
+                            });
+                        }
+                    }
+                });
+            }, observerOptions);
+
+            const reelCards = document.querySelectorAll('.reel-card');
+            reelCards.forEach(card => observer.observe(card));
+        });
+    </script>
+</body>
+</html>
+
+
+
